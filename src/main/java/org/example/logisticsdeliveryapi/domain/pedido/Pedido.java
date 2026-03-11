@@ -31,6 +31,11 @@ public class Pedido {
     @CreationTimestamp
     private LocalDateTime dataCriacao;
 
-
+    public Pedido(DadosCadastroPedido dados) {
+        this.clienteNome = dados.clienteNome();
+        this.enderecoEntrega = dados.enderecoEntrega();
+        this.valorTotal = dados.valorTotal();
+        this.status = StatusPedido.PENDENTE;
+    }
 
 }

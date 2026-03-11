@@ -1,35 +1,37 @@
-package org.example.logisticsdeliveryapi.controller;
-
-import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import org.example.logisticsdeliveryapi.domain.pedido.DadosCadastroPedido;
+import org.example.logisticsdeliveryapi.domain.pedido.DadosDetalhamentoPedido;
+import org.example.logisticsdeliveryapi.domain.pedido.PedidoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.data.domain.Pageable;
+
+
 
 @RestController
-@RequestMapping("/pedidos")
-
+@RequestMapping("pedidos")
 public class PedidoController {
 
     @Autowired
-    private PedidoRepository repository;
+    private PedidoService service; // Agora usamos apenas o Service
 
     @PostMapping
     @Transactional
-    public ResponseEntity cadastrar(@RequestBody @Valid DadosCadastroPedido dados, UriComponentsBuilder uriBuilder)
-        var pedido = new Pedido();
+    public ResponseEntity cadastrar(@RequestBody @Valid DadosCadastroPedido dados, UriComponentsBuilder uriBuilder) {
+        var pedido = service.cadastrar(dados); // Chama o Service
+        var uri = uriBuilder.path("/pedidos/{id}").buildAndExpand(pedido.getId()).toUri();
+        return ResponseEntity.created(uri).body(new DadosDetalhamentoPedido(pedido));
+    }
 
-    pedido.setClienteNome(dados.clienteNome());
-    pedido.setEnderecoEntrega(dados.enderecoEntrega());
-    pedido.setValorTotal(dados.valorTotal());
-    pedido.setStatus(StatusPedido.PENDENTE);
+    @GetMapping
+    public ResponseEntity<Page<DadosDetalhamentoPedido>> listar(@PageableDefault(size = 10, sort = {"id"}) Pageable paginacao) {
+        var page = service.listar(paginacao); // O Service retorna a página
+        return ResponseEntity.ok(page);
+    }
 
-
-    repository.save(pedido)
-
-    var uri = uriBuilder.path("/pedidos/{id}").buildAndExpand(pedido.getId()).toUri();
-        return ResponseEntity.created(uri).body(pedido); // Por enquanto devolvemos a entity para testar
 }
-
-
